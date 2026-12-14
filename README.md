@@ -1,43 +1,21 @@
-# jengaaaaa
+# TIMBER ― 木のタワー
 
-Unityで作成したジェンガのプロトタイプです。
+木のブロックを一本ずつ引き抜き、タワーのてっぺんに積み直すゲームです。バランスを崩さずに、どこまで高く積めるか挑戦しましょう。
 
-## Unityで開く
+## 遊び方
 
-1. Unity Hubの「プロジェクト」で、このリポジトリのフォルダーを開きます。
-2. プロジェクトのエディターバージョンは `ProjectSettings/ProjectVersion.txt` で確認できます。現在の記録は Unity `6000.1.0f1` です。Unity 6.1 系で既知のセキュリティ問題を修正したバージョンは [`6000.1.17f1`](https://unity.com/releases/editor/whats-new/6000.1.17f1) です。
-3. UnityのProjectウィンドウで `Assets/Scenes/SampleScene.unity` を開き、上部の ▶（Play）を押します。
+1. タイトル画面で **Enter** を押してスタートします。
+2. 右ドラッグでタワーを見回し、引き抜くブロックを選びます。
+3. 左ボタンを押したまま、ブロックの長い辺に沿ってドラッグします。短い面を正面から見ているときは、下にドラッグすると手前に引き抜けます。
+4. 抜けたらそのまま一番上まで持ち上げ、置きたい位置で左ボタンを離します。
 
-## 変更をGitHubにプッシュする
+## 操作方法
 
-Unityで変更を保存し、プロジェクトのフォルダーでPowerShellを開きます。READMEだけを更新したときは、以下の手順で送れます。
-
-```powershell
-git remote -v
-git status -sb
-git add -- README.md
-git diff --cached --stat
-git commit -m "Document the Unity project"
-git push
-```
-
-- `git remote -v` はGitHubへの接続先をURL付きで表示します。
-- `git status -sb` はブランチ名と変更状況を短く表示します。
-- `git add -- README.md` はREADMEを次のコミットの対象にします。`--` より後ろはファイル名として扱います。
-- `git diff --cached --stat` は次のコミットに入るファイルと追加・削除された行数を表示します。
-- `git commit -m` はステージした変更を、指定したメッセージ付きで記録します。
-- `git push` はローカルのコミットを、設定済みのGitHubブランチへ送ります。
-
-Unityの変更を送るときは、`git add` で変更した `Assets/`、`Packages/`、`ProjectSettings/` 内のファイルを指定します。アセットに対応する `.meta` ファイルも一緒に追加します。
-
-### 初回に使ったコマンド
-
-PC側のUnityプロジェクトとGitHub側のREADMEは、別々の初回コミットから始まりました。以下は、その2つの履歴を最初に合流させたときのコマンドです。
-
-```powershell
-git fetch origin
-git merge origin/main --allow-unrelated-histories -m "Merge GitHub initial commit"
-git push -u origin main
-```
-
-`fetch` はGitHub側の履歴を取得し、`merge` はそれをPC側の履歴に取り込みます。`--allow-unrelated-histories` は共通の祖先がない履歴を合流させる指定です。`push -u` でPC側の `main` とGitHub側の `main` を対応付けたので、以後は `git push` で送れます。
+| 操作 | 動作 |
+| --- | --- |
+| Enter | ゲーム開始 |
+| 左ドラッグ | ブロックをつかんで動かす |
+| 左ボタンを離す | ブロックを置く |
+| 右ドラッグ（左右） | タワーの周りを回る |
+| 右ドラッグ（上下） | 視点の高さを変える |
+| マウスホイール | 拡大・縮小 |
