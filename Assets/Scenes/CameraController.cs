@@ -2,11 +2,16 @@ using UnityEngine;
 
 public class CameraController : MonoBehaviour
 {
+    public static bool Playing { get; private set; }
+
+    Vector3 startPosition;
+    void Awake() { Playing = false; }
+
     public float sensitivityX = 5f;
     public float sensitivityY = 0.5f;
     private float followSpeed = 3f;
     private float zoomSpeed = 5f;
-    private float minDistance = 3.0f;
+    private float minDistance = 0.4f;
     public Collider floorCollider;
     private float floorY;
     private Collider[] blockColliders;
@@ -15,18 +20,34 @@ public class CameraController : MonoBehaviour
 
     void Start()
     {
-        NewEmptyCSharpScript[] blocks = FindObjectsByType<NewEmptyCSharpScript>(FindObjectsSortMode.None);
+        NewEmptyCSharpScript[] blocks = FindObjectsByType<NewEmptyCSharpScript>();
         blockColliders = new Collider[blocks.Length];
         for (int i = 0; i < blocks.Length; i++)
         {
             blockColliders[i] = blocks[i].GetComponent<Collider>();
         }
-        floorY = floorCollider.bounds.max.y;
+        floorY = floorCollider.transform.position.y;
+        startPosition = transform.position;
+        var presentation = gameObject.AddComponent<TowerPresentation>();
+        presentation.Setup(blocks, floorCollider, floorY);
+        transform.position = new Vector3(5f, 5.6f, -7f);
         transform.LookAt(center);
     }
 
     void Update()
     {
+        if (!Playing)
+        {
+            if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter))
+            {
+                Playing = true;
+                transform.position = startPosition;
+                transform.LookAt(center);
+            }
+            return;
+        }
+        if (NewEmptyCSharpScript.Held) return;
+
         if (Input.GetMouseButton(1))
         {
             float mouseX = Input.GetAxis("Mouse X");
@@ -41,7 +62,7 @@ public class CameraController : MonoBehaviour
 
     void LateUpdate()
     {
-        if (blockColliders.Length == 0)
+        if (!Playing || NewEmptyCSharpScript.Held || blockColliders.Length == 0)
         {
             return;
         }
@@ -73,9 +94,11 @@ public class CameraController : MonoBehaviour
         RaycastHit hit;
         if (Physics.Raycast(transform.position, transform.forward, out hit))
         {
-            float ableDistance = Mathf.Min(hit.distance - minDistance, zoom);
+            float ableDistance = Mathf.Clamp(hit.distance - minDistance, 0f, zoom);
             return ableDistance;
         }
         return zoom;
     }
 }
+
+
