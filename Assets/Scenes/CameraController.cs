@@ -46,7 +46,6 @@ public class CameraController : MonoBehaviour
             }
             return;
         }
-        if (NewEmptyCSharpScript.Held) return;
 
         if (Input.GetMouseButton(1))
         {
@@ -62,7 +61,16 @@ public class CameraController : MonoBehaviour
 
     void LateUpdate()
     {
-        if (!Playing || NewEmptyCSharpScript.Held || blockColliders.Length == 0)
+        if (!Playing) return;
+        var held = NewEmptyCSharpScript.Held;
+        if (held)
+        {
+            // 保持中はタワーの注視点を固定し、手動操作だけ反映
+            transform.LookAt(center);
+            held.UpdateDrag(Input.GetMouseButton(1) || Input.GetAxis("Mouse ScrollWheel") != 0f);
+            return;
+        }
+        if (blockColliders.Length == 0)
         {
             return;
         }
@@ -100,5 +108,3 @@ public class CameraController : MonoBehaviour
         return zoom;
     }
 }
-
-

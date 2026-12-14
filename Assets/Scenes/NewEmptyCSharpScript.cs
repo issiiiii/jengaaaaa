@@ -57,21 +57,7 @@ public class NewEmptyCSharpScript : MonoBehaviour
         if (extracting)
         {
             box.sharedMaterial = slidingMaterial;
-            start = body.position;
-            mouseStart = Input.mousePosition;
-            axis = transform.right;
-            Vector3 screen = view.WorldToScreenPoint(start);
-            pixelsPerUnit = Mathf.Max(1f, Vector3.Distance(screen,
-                view.WorldToScreenPoint(start + view.transform.right)));
-            Vector2 projected = view.WorldToScreenPoint(start + axis * .25f) - screen;
-            // 端面を正面から見ているときは下ドラッグで手前へ引く
-            if (Mathf.Abs(Vector3.Dot(axis, view.transform.forward)) > .8f ||
-                projected.magnitude < pixelsPerUnit * .08f)
-            {
-                if (Vector3.Dot(axis, view.transform.position - start) < 0f) axis = -axis;
-                screenAxis = Vector2.down;
-            }
-            else screenAxis = projected.normalized;
+            SetExtractionAxis();
         }
         originalGravity = body.useGravity;
         originalConstraints = body.constraints;
@@ -79,6 +65,25 @@ public class NewEmptyCSharpScript : MonoBehaviour
         body.linearVelocity = Vector3.zero;
         body.angularVelocity = Vector3.zero;
         body.freezeRotation = true;
+    }
+
+    void SetExtractionAxis()
+    {
+        start = body.position;
+        mouseStart = Input.mousePosition;
+        axis = transform.right;
+        Vector3 screen = view.WorldToScreenPoint(start);
+        pixelsPerUnit = Mathf.Max(1f, Vector3.Distance(screen,
+            view.WorldToScreenPoint(start + view.transform.right)));
+        Vector2 projected = view.WorldToScreenPoint(start + axis * .25f) - screen;
+        // 端面を正面から見ているときは下ドラッグで手前へ引く
+        if (Mathf.Abs(Vector3.Dot(axis, view.transform.forward)) > .8f ||
+            projected.magnitude < pixelsPerUnit * .08f)
+        {
+            if (Vector3.Dot(axis, view.transform.position - start) < 0f) axis = -axis;
+            screenAxis = Vector2.down;
+        }
+        else screenAxis = projected.normalized;
     }
 
     bool HasBlockAbove()
@@ -97,10 +102,39 @@ public class NewEmptyCSharpScript : MonoBehaviour
         return false;
     }
 
-    void OnMouseDrag()
+    void TryQuarterTurn()
+    {
+        // 回転の途中で角が隣のブロックに入り込む場合も、向きは元のままにする。
+        Vector3 scale = transform.lossyScale;
+        Vector3 half = Vector3.Scale(box.size, scale) * .5f - Vector3.one * .002f;
+        Vector3 localCenter = Vector3.Scale(box.center, scale);
+        Quaternion initial = body.rotation;
+        for (int angle = 2; angle <= 90; angle += 2)
+        {
+            Quaternion rotation = Quaternion.AngleAxis(angle, Vector3.up) * initial;
+            Vector3 center = body.position + rotation * localCenter;
+            int count = Physics.OverlapBoxNonAlloc(center, half, contacts, rotation,
+                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < count; i++)
+                if (contacts[i].attachedRigidbody != body) return;
+        }
+        body.rotation = Quaternion.AngleAxis(90f, Vector3.up) * initial;
+    }
+
+    // カメラの移動後に呼び、視点操作のマウス移動をブロックに伝えない
+    public void UpdateDrag(bool adjustingView)
     {
         if (Held != this) return;
+        if (!extracting && Input.GetKeyDown(KeyCode.Space)) TryQuarterTurn();
         Ray ray = view.ScreenPointToRay(Input.mousePosition);
+        if (adjustingView)
+        {
+            target = body.position;
+            if (extracting) SetExtractionAxis();
+            dragPlane = new Plane(view.transform.forward, target);
+            if (dragPlane.Raycast(ray, out float depth)) offset = target - ray.GetPoint(depth);
+            return;
+        }
         if (extracting)
         {
             if (HasBlockAbove())
@@ -151,4 +185,3 @@ public class NewEmptyCSharpScript : MonoBehaviour
     void OnDisable() => Release();
     void OnApplicationFocus(bool focused) { if (!focused) Release(); }
 }
-
